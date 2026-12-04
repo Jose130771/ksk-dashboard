@@ -6,12 +6,15 @@ import { callClaude, ERR } from "./claude";
 import PickupCheck from "./PickupCheck";
 import CmrCheck from "./CmrCheck";
 import CmrPrint from "./CmrPrint";
+import JefeResumen from "./JefeResumen";
 
 // Contexto de idioma: cualquier componente puede leer { lang, t }
 const LangContext = createContext({ lang: "fr", t: (k) => k });
 const useLang = () => useContext(LangContext);
 
 const TABS = [
+  // Primera: el resumen del jefe (agente central), lo que ve al entrar
+  { id: "boss", icon: "👔" },
   { id: "cargo", icon: "🚗" },
   { id: "route", icon: "🗺️" },
   { id: "notify", icon: "📱" },
@@ -514,13 +517,13 @@ Analiza:
 }
 
 export default function KSKDashboard() {
-  const [activeTab, setActiveTab] = useState("cargo");
+  const [activeTab, setActiveTab] = useState("boss");
   const [lang, setLang] = useState(getSavedLang);
   const t = useMemo(() => makeT(lang), [lang]);
 
   const changeLang = (l) => { setLang(l); localStorage.setItem("ui_lang", l); };
 
-  const tabColors = { cargo: "#f59e0b", route: "#3b82f6", notify: "#10b981", pickup: "#f97316", cmrcheck: "#22c55e", cmrmake: "#38bdf8", address: "#a855f7", loading: "#0ea5e9", carhunter: "#16a34a" };
+  const tabColors = { boss: "#facc15", cargo: "#f59e0b", route: "#3b82f6", notify: "#10b981", pickup: "#f97316", cmrcheck: "#22c55e", cmrmake: "#38bdf8", address: "#a855f7", loading: "#0ea5e9", carhunter: "#16a34a" };
 
   return (
     <LangContext.Provider value={{ lang, t }}>
@@ -573,6 +576,7 @@ export default function KSKDashboard() {
 
       {/* Content */}
       <div style={{ padding: 28, maxWidth: 1000, margin: "0 auto" }}>
+        {activeTab === "boss" && <JefeResumen lang={lang} />}
         {activeTab === "cargo" && <CargoCalculator />}
         {activeTab === "route" && <RoutePlanner />}
         {activeTab === "notify" && <ClientNotifier />}
