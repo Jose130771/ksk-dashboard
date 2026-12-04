@@ -9,7 +9,13 @@ module.exports = async (req, res) => {
 
   const { user, pass } = req.body;
 
-  if (user !== process.env.DASH_USER || pass !== process.env.DASH_PASS) {
+  // Usuarios permitidos: el de Iosif (DASH_USER/DASH_PASS) y uno aparte para el jefe
+  // (DASH_USER2/DASH_PASS2). Para quitarle el acceso al jefe basta con borrar DASH_PASS2 en Vercel.
+  const cuentas = [
+    [process.env.DASH_USER, process.env.DASH_PASS],
+    [process.env.DASH_USER2, process.env.DASH_PASS2],
+  ].filter(([u, p]) => u && p);
+  if (!user || !pass || !cuentas.some(([u, p]) => u === user && p === pass)) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 

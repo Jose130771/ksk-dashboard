@@ -20,7 +20,8 @@ const TABS = [
   { id: "cmrmake", icon: "🖨️" },
   { id: "address", icon: "📍" },
   { id: "loading", icon: "🚛" },
-  { id: "carhunter", icon: "🚗" },
+  // Car Hunter escondido: sin búsqueda web, los "chollos" que da son inventados.
+  // { id: "carhunter", icon: "🚗" },
 ];
 
 const TRUCK_TYPES = [

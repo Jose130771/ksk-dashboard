@@ -101,7 +101,7 @@ export default async function handler(req, res) {
   }
 
   if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
-    return res.status(503).json({ error: 'Falta conectar la base de datos (Blob privado) al proyecto en Vercel.' });
+    return res.status(503).json({ sinBase: true, error:'Falta conectar la base de datos (Blob privado) al proyecto en Vercel.' });
   }
 
   try {

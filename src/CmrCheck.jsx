@@ -245,6 +245,8 @@ export default function CmrCheck({ lang = "fr" }) {
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [errorSeg, setErrorSeg] = useState("");
+  // Sin base de datos conectada (Blob) el seguimiento ni se enseña ni se intenta guardar.
+  const [sinBase, setSinBase] = useState(false);
 
   // Llamada al seguimiento guardado en el servidor (GET para leer, POST para cambiar).
   const api = useCallback(async (cuerpo) => {
@@ -257,12 +259,16 @@ export default function CmrCheck({ lang = "fr" }) {
     });
     if (res.status === 401) { sessionExpired(); return null; }
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.sinBase = !!data.sinBase;
+      throw err;
+    }
     return data;
   }, []);
 
   useEffect(() => {
-    api().then(d => { if (d) setDatos(d); }).catch(e => setErrorSeg(e.message)).finally(() => setCargando(false));
+    api().then(d => { if (d) setDatos(d); }).catch(e => { if (e.sinBase) setSinBase(true); else setErrorSeg(e.message); }).finally(() => setCargando(false));
   }, [api]);
 
   const accionSeguimiento = async (cuerpo) => {
@@ -327,7 +333,7 @@ ${notes.trim()}` });
       try { json = JSON.parse(res); } catch (e) { json = extraerJSON(res); }
       if (!json || !Array.isArray(json.ordenes)) { alert(u.badAnswer); return; }
       setReport(json);
-      try {
+      if (!sinBase) try {
         const d = await api({
           accion: "guardar",
           ordenes: json.ordenes.map(o => ({
@@ -364,7 +370,7 @@ ${notes.trim()}` });
       <h2 style={{ color: "#22c55e", marginBottom: 6, fontFamily: "'Rajdhani', sans-serif", fontSize: 22 }}>{u.title}</h2>
       <p style={{ color: "#9ca3af", fontSize: 13, marginBottom: 16 }}>{u.intro}</p>
 
-      <Seguimiento lang={lang} datos={datos} cargando={cargando} error={errorSeg} accion={accionSeguimiento} />
+      {!sinBase && <Seguimiento lang={lang} datos={datos} cargando={cargando} error={errorSeg} accion={accionSeguimiento} />}
 
       <label
         onDragOver={e => { e.preventDefault(); setOver(true); }}
